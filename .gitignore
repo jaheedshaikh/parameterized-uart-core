@@ -1,0 +1,22 @@
+# Vivado generated
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/
+*.xpr
+.Xil/
+*.jou
+*.log
+*.pb
+*.bit
+*.dcp
+*.wdb
+# Reports and simulation output
+reports/*.rpt
+*.vvp
+*.vcd
+# Archives
+*.zip
