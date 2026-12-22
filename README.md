@@ -24,33 +24,23 @@ UART (Universal Asynchronous Receiver/Transmitter) sends data one bit at a time 
 | Error flags | Parity, framing, overrun |
 
 ## Block diagram
-```mermaid
-flowchart LR
-    subgraph CORE[uart_top]
-        LUT[Baud divisor table] --> MUX{Divisor select}
-        MUX --> BG[Baud generator]
-        BG -->|16x tick| TX[Transmitter]
-        BG -->|16x tick| RX[Receiver]
-        PG[Parity generator] --- TX
-        PC[Parity checker] --- RX
-    end
-    SEL[baud_sel] --> LUT
-    OVR[div_override] --> MUX
-    IN[tx_data, tx_start] --> TX
-    TX --> TXD([txd])
-    TX --> ST[tx_busy, tx_done]
-    RXD([rxd]) --> RX
-    RX --> OUT[rx_data, rx_valid]
-    RX --> ERR[error flags]
+```text
+baud_sel / div_override ──► Baud Generator
+                                  │ 16x tick
+                        ┌─────────┴─────────┐
+                        ▼                   ▼
+tx_data, tx_start ─► Transmitter         Receiver ─► rx_data, error flags
+                        │                   ▲
+                        ▼                   │
+                       txd                 rxd
 ```
 
 ## Working
 ### Frame format
 The line stays high when idle. A frame is sent least significant bit first.
 
-```mermaid
-flowchart LR
-    I[Idle: 1] --> S[Start: 0] --> D[Data: 5 to 8 bits] --> P[Parity: optional] --> T[Stop: 1 or 2 bits]
+```text
+| Idle (1) | Start (0) | Data (5-8 bits) | Parity (optional) | Stop (1-2) |
 ```
 
 1. **Baud generation:** a counter produces a tick at 16 times the baud rate, using `divisor = round(clock / (baud × 16))`.
